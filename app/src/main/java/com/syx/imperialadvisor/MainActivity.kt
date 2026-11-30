@@ -7,8 +7,8 @@ import android.net.Uri
 import android.provider.Settings
 import android.view.Gravity
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
@@ -19,26 +19,16 @@ class MainActivity : Activity() {
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(40, 40, 40, 40)
             setBackgroundColor(0xFF171717.toInt())
         }
 
-        val title = TextView(this).apply {
-            text = "帝国 AI 助手"
-            textSize = 28f
-            setTextColor(0xFFFFD700.toInt())
-            gravity = Gravity.CENTER
+        val cover = ImageView(this).apply {
+            setImageResource(R.drawable.imperial_cover)
+            scaleType = ImageView.ScaleType.FIT_CENTER
         }
 
-        val subtitle = TextView(this).apply {
-            text = "\n为了帝皇！\n\nSongs of Syx Imperial Advisor V2"
-            textSize = 16f
-            setTextColor(0xFFFFFFFF.toInt())
-            gravity = Gravity.CENTER
-        }
-
-        val startButton = Button(this).apply {
-            text = "启动帝国悬浮球"
+        val enterButton = Button(this).apply {
+            text = "进入顾问系统"
 
             setOnClickListener {
                 if (!Settings.canDrawOverlays(this@MainActivity)) {
@@ -61,16 +51,23 @@ class MainActivity : Activity() {
 
                     Toast.makeText(
                         this@MainActivity,
-                        "帝国悬浮球已启动！",
+                        "帝国顾问系统已启动！",
                         Toast.LENGTH_SHORT
                     ).show()
                 }
             }
         }
 
-        layout.addView(title)
-        layout.addView(subtitle)
-        layout.addView(startButton)
+        layout.addView(
+            cover,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        )
+
+        layout.addView(enterButton)
 
         setContentView(layout)
     }
