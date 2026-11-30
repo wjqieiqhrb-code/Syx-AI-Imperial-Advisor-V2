@@ -7,6 +7,15 @@ android {
     namespace = "com.syx.imperialadvisor"
     compileSdk = 35
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
     defaultConfig {
         applicationId = "com.syx.imperialadvisor"
         minSdk = 26
