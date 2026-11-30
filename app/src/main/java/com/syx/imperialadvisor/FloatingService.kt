@@ -1,5 +1,6 @@
 package com.syx.imperialadvisor
 
+import android.widget.Button
 import android.app.Service
 import android.content.Intent
 import android.graphics.Color
@@ -140,7 +141,27 @@ class FloatingService : Service() {
         }
 
         layout.addView(text)
+val closeButton = Button(this).apply {
+    text = "关闭面板"
 
+    setOnClickListener {
+        panel?.let {
+            if (it.isAttachedToWindow) {
+                wm.removeView(it)
+            }
+        }
+        panel = null
+    }
+}
+
+layout.addView(
+    closeButton,
+    FrameLayout.LayoutParams(
+        dp(120),
+        dp(50),
+        Gravity.TOP or Gravity.END
+    )
+)
         val panelParams = WindowManager.LayoutParams(
             dp(320),
             dp(380),
