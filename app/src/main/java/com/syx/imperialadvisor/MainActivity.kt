@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 
 class MainActivity : Activity() {
 
@@ -36,22 +37,40 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
 
-        val button = Button(this).apply {
-            text = "开启悬浮窗权限"
+        val startButton = Button(this).apply {
+            text = "启动帝国悬浮球"
+
             setOnClickListener {
                 if (!Settings.canDrawOverlays(this@MainActivity)) {
+
                     val intent = Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:$packageName")
                     )
+
                     startActivity(intent)
+
+                } else {
+
+                    val serviceIntent = Intent(
+                        this@MainActivity,
+                        FloatingService::class.java
+                    )
+
+                    startService(serviceIntent)
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "帝国悬浮球已启动！",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
 
         layout.addView(title)
         layout.addView(subtitle)
-        layout.addView(button)
+        layout.addView(startButton)
 
         setContentView(layout)
     }
