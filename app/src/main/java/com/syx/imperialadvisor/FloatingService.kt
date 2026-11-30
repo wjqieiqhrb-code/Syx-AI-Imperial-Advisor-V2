@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.IBinder
 import android.view.Gravity
 import android.view.MotionEvent
@@ -14,46 +15,54 @@ import android.widget.TextView
 
 class FloatingService : Service() {
 
-    private lateinit var windowManager: WindowManager
+    private lateinit var wm: WindowManager
     private lateinit var bubble: TextView
     private var panel: View? = null
-
     private lateinit var params: WindowManager.LayoutParams
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     override fun onCreate() {
         super.onCreate()
 
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        wm = getSystemService(WINDOW_SERVICE) as WindowManager
 
         bubble = TextView(this).apply {
             text = "⚙"
-            textSize = 28f
+            textSize = 29f
             gravity = Gravity.CENTER
-            setTextColor(Color.YELLOW)
-            setBackgroundColor(Color.DKGRAY)
+            setTextColor(Color.rgb(255, 220, 100))
+
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(55, 40, 15))
+                setStroke(dp(3), Color.rgb(218, 165, 32))
+            }
         }
 
         params = WindowManager.LayoutParams(
-            65,
-            65,
+            dp(64),
+            dp(64),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = 20
-            y = 300
+            x = dp(20)
+            y = dp(300)
         }
 
         bubble.setOnTouchListener(object : View.OnTouchListener {
 
-            private var startX = 0
-            private var startY = 0
-            private var downX = 0f
-            private var downY = 0f
-            private var moved = false
+            var startX = 0
+            var startY = 0
+            var downX = 0f
+            var downY = 0f
+            var moved = false
 
             override fun onTouch(v: View, event: MotionEvent): Boolean {
+
                 when (event.action) {
 
                     MotionEvent.ACTION_DOWN -> {
@@ -69,56 +78,72 @@ class FloatingService : Service() {
                         val dx = (event.rawX - downX).toInt()
                         val dy = (event.rawY - downY).toInt()
 
-                        if (kotlin.math.abs(dx) > 8 ||
-                            kotlin.math.abs(dy) > 8) {
+                        if (kotlin.math.abs(dx) > dp(8) ||
+                            kotlin.math.abs(dy) > dp(8)) {
                             moved = true
                         }
 
                         params.x = startX + dx
                         params.y = startY + dy
 
-                        windowManager.updateViewLayout(bubble, params)
+                        wm.updateViewLayout(bubble, params)
                         return true
                     }
 
                     MotionEvent.ACTION_UP -> {
-                        if (!moved) {
-                            togglePanel()
-                        }
+                        if (!moved) togglePanel()
                         return true
                     }
                 }
+
                 return true
             }
         })
 
-        windowManager.addView(bubble, params)
+        wm.addView(bubble, params)
     }
 
     private fun togglePanel() {
 
         if (panel != null) {
-            windowManager.removeView(panel)
+            wm.removeView(panel)
             panel = null
             return
         }
 
         val layout = FrameLayout(this).apply {
-            setBackgroundColor(Color.rgb(35, 30, 20))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(28, 24, 18))
+                setStroke(dp(3), Color.rgb(218, 165, 32))
+                cornerRadius = dp(18).toFloat()
+            }
         }
 
         val text = TextView(this).apply {
-            text = "帝国 AI 助手\n\n为了帝皇！\n\n帝国顾问系统已启动。"
-            textSize = 19f
+            text = """
+                IMPERIAL ADVISOR
+                
+                为了帝皇！
+                
+                帝国顾问系统已启动
+                
+                当前版本：V2.0
+                
+                等待接入 AI 核心...
+                
+                ⚔️ GLORY TO THE IMPERIUM ⚔️
+            """.trimIndent()
+
+            textSize = 17f
             gravity = Gravity.CENTER
-            setTextColor(Color.YELLOW)
+            setTextColor(Color.rgb(255, 215, 100))
         }
 
         layout.addView(text)
 
         val panelParams = WindowManager.LayoutParams(
-            650,
-            420,
+            dp(320),
+            dp(380),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
@@ -127,21 +152,19 @@ class FloatingService : Service() {
         }
 
         panel = layout
-        windowManager.addView(panel, panelParams)
+        wm.addView(panel, panelParams)
     }
 
     override fun onDestroy() {
-        super.onDestroy()
-
-        if (::windowManager.isInitialized) {
-            if (::bubble.isInitialized && bubble.isAttachedToWindow) {
-                windowManager.removeView(bubble)
-            }
-
-            panel?.let {
-                windowManager.removeView(it)
-            }
+        panel?.let {
+            if (it.isAttachedToWindow) wm.removeView(it)
         }
+
+        if (::bubble.isInitialized && bubble.isAttachedToWindow) {
+            wm.removeView(bubble)
+        }
+
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
