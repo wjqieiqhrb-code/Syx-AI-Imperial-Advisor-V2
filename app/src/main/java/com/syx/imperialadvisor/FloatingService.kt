@@ -142,7 +142,7 @@ class FloatingService : Service() {
 
         layout.addView(text)
 val closeButton = Button(this).apply {
-    text = "关闭面板"
+   this.text = "关闭面板"
 
     setOnClickListener {
         panel?.let {
